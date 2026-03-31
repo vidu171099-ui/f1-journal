@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>F1 Journal — Race Entry</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F26C34">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="F1 Journal">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F2EF;
+    --white: #ffffff;
+    --text: #1A1A1A;
+    --brown: #6B4F32;
+    --orange: #F26C34;
+    --orange-soft: #FAE8DC;
+    --border: rgba(107, 79, 50, 0.18);
+    --serif: ui-serif, 'New York', 'Georgia', serif;
+    --sans: 'Instrument Sans', -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--sans);
+    background: #d0cdc8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .phone {
+    width: 390px;
+    min-height: 844px;
+    background: var(--bg);
+    border-radius: 50px;
+    border: 2px solid #333;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    flex-shrink: 0;
+  }
+  .status-time { font-size: 13px; font-weight: 600; color: var(--text); }
+  .status-right { display: flex; gap: 5px; align-items: center; color: var(--text); }
+
+  /* Back button */
+  .back-bar {
+    padding: 0 20px 10px;
+    flex-shrink: 0;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--orange);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .back-btn svg { width: 18px; height: 18px; }
+
+  /* Scrollable content */
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-body::-webkit-scrollbar { display: none; }
+
+  /* Cover image */
+  .cover-wrap {
+    position: relative;
+    margin: 0 20px;
+  }
+  .cover-empty {
+    width: 100%;
+    height: 335px;
+    border-radius: 18px;
+    border: 2px dashed var(--border);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .cover-empty-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px dashed var(--brown);
+    opacity: 0.3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cover-empty-icon svg { width: 18px; height: 18px; color: var(--brown); }
+  .cover-empty-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--brown);
+    opacity: 0.3;
+  }
+  .cover-edit-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .cover-edit-btn svg { width: 16px; height: 16px; color: var(--orange); }
+
+  /* Race header */
+  .race-header {
+    padding: 18px 24px 0;
+  }
+  .race-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+  .race-meta {
+    font-size: 13px;
+    color: var(--brown);
+    opacity: 0.6;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--brown);
+    opacity: 0.45;
+    padding-bottom: 10px;
+    margin-right: 22px;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+  }
+  .tab.active {
+    font-weight: 600;
+    color: var(--text);
+    opacity: 1;
+  }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+  }
+
+  /* Tab panels */
+  .tab-panel { display: none; padding: 24px 24px 40px; }
+  .tab-panel.active { display: block; }
+
+  /* Section label */
+  .section-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--brown);
+    opacity: 0.5;
+    margin-bottom: 12px;
+    letter-spacing: 0.01em;
+  }
+
+  /* Driver pill row */
+  .driver-pill-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .driver-pill {
+    flex: 1;
+    height: 44px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px 0 6px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    overflow: hidden;
+  }
+  .driver-pill:active { border-color: var(--orange); }
+
+  .pill-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .pill-dot.empty {
+    background: transparent;
+    border: 1.5px dashed rgba(107,79,50,0.25);
+  }
+  .pill-dot.filled { /* color set inline */ }
+
+  .pill-headshot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .pill-label {
+    flex: 1;
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .pill-label.placeholder {
+    color: var(--brown);
+    opacity: 0.35;
+  }
+
+  .pill-chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: var(--orange);
+    opacity: 0.8;
+  }
+
+  /* Collapsible stats */
+  .collapsible-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .collapsible-header .section-label { margin-bottom: 0; }
+  .collapse-chevron {
+    width: 16px; height: 16px;
+    color: var(--orange);
+    opacity: 0.85;
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+  .collapse-chevron.open { transform: rotate(180deg); }
+  .stats-block {
+    overflow: hidden;
+    max-height: 600px;
+    transition: max-height 0.3s ease, opacity 0.25s;
+    opacity: 1;
+  }
+  .stats-block.collapsed { max-height: 0; opacity: 0; }
+
+  /* Stats rows */
+  .stats-block { margin-bottom: 28px; }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 13px; color: var(--brown); opacity: 0.6; }
+  .stat-value { font-size: 13px; color: var(--text); font-weight: 500; text-align: right; }
+  .stat-loading { color: var(--brown); opacity: 0.3; }
+
+  /* Rating circles */
+  .rating-row { display: flex; justify-content: space-between; margin-bottom: 28px; }
+  .rating-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--brown);
+    opacity: 0.35;
+  }
+  .rating-circle.filled {
+    border-color: var(--brown);
+    color: var(--brown);
+    opacity: 1;
+  }
+
+  /* Qualifying rows */
+  .quali-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .quali-pos {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--brown);
+    opacity: 0.5;
+    width: 22px;
+    flex-shrink: 0;
+    font-family: var(--sans);
+    letter-spacing: 0.02em;
+  }
+  .quali-driver-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 0 8px;
+    height: 48px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    cursor: pointer;
+    flex-shrink: 0;
+    min-width: 116px;
+    transition: border-color 0.15s;
+  }
+  .quali-driver-pill:active { border-color: var(--orange); }
+  .quali-time-input {
+    flex: 1;
+    height: 48px;
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    background: var(--white);
+    padding: 0 18px;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    min-width: 0;
+  }
+  .quali-time-input::placeholder { color: #ccc; }
+  .quali-time-input:focus { border-color: var(--orange); }
+
+  /* Draw circuit */
+  .canvas-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--white);
+    margin-bottom: 28px;
+  }
+  #circuit-canvas {
+    display: block;
+    width: 100%;
+    height: 200px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .canvas-clear-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--brown);
+    opacity: 0.35;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .canvas-clear-btn:hover { opacity: 0.6; }
+
+  /* Links */
+  .add-link-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 100px;
+    border: 1px dashed var(--border);
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--brown);
+    opacity: 0.5;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .link-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .link-input-row .text-input { flex: 1; margin: 0; }
+  .link-save-btn {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 100px;
+    border: none;
+    background: var(--orange);
+    color: white;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .link-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .link-thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--white);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .link-meta { flex: 1; overflow: hidden; }
+  .link-domain {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .link-url-text {
+    font-size: 11px;
+    color: var(--brown);
+    opacity: 0.5;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .link-remove {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: var(--brown);
+    opacity: 0.3;
+    cursor: pointer;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Text inputs */
+  .field-block { margin-bottom: 24px; }
+  .field-block .section-label { margin-bottom: 10px; }
+  .text-input {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    resize: none;
+  }
+  .text-input::placeholder { color: #bbb; }
+  .text-input:focus { border-color: var(--orange); }
+  textarea.text-input { min-height: 120px; line-height: 1.6; overflow: hidden; resize: none; }
+
+  /* Fun stuff */
+  .fun-section { margin-bottom: 28px; }
+  .fun-heading {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .fun-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(107,79,50,0.1);
+  }
+  .fun-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: #e5e2dd;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #bbb;
+  }
+  .fun-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+  .fun-item-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    min-width: 0;
+  }
+  .fun-item-input::placeholder { color: #ccc; }
+  .fun-add-btn {
+    margin-top: 14px;
+    padding: 8px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    background: transparent;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--brown);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.15s;
+  }
+  .fun-add-btn:active { border-color: var(--orange); }
+
+  /* Stub panel */
+  .stub-msg {
+    text-align: center;
+    padding: 60px 0;
+    font-size: 14px;
+    color: var(--brown);
+    opacity: 0.35;
+    font-family: var(--serif);
+  }
+
+  /* Bottom sheet */
+  .sheet-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 20;
+    border-radius: 48px;
+  }
+  .sheet-overlay.open { display: block; }
+
+  .bottom-sheet {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-radius: 24px 24px 0 0;
+    z-index: 30;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    max-height: 70%;
+    display: flex;
+    flex-direction: column;
+  }
+  .bottom-sheet.open { transform: translateY(0); }
+
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    background: #e0e0e0;
+    border-radius: 2px;
+    margin: 12px auto 0;
+    flex-shrink: 0;
+  }
+  .sheet-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--brown);
+    padding: 14px 20px 10px;
+    border-bottom: 1px solid #f0ede9;
+    flex-shrink: 0;
+  }
+  .sheet-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 6px 0 28px;
+  }
+  .sheet-list::-webkit-scrollbar { display: none; }
+
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    padding: 11px 20px;
+    cursor: pointer;
+    gap: 12px;
+    transition: background 0.1s;
+  }
+  .sheet-item:active { background: var(--bg); }
+  .sheet-item.selected { background: #fdf6f2; }
+
+  .sheet-driver-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .sheet-item-text { flex: 1; font-size: 15px; color: var(--text); font-family: var(--serif); }
+  .num-badge {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brown);
+    flex-shrink: 0;
+  }
+  .sheet-tick {
+    width: 18px; height: 18px;
+    color: var(--orange);
+    opacity: 0;
+    flex-shrink: 0;
+  }
+  .sheet-item.selected .sheet-tick { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-right">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" opacity="0.3"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor"><rect x="0" y="1" width="22" height="10" rx="3" stroke="currentColor" stroke-width="1" fill="none" opacity="0.35"/><rect x="1.5" y="2.5" width="16" height="7" rx="2"/><path d="M23 4.5v3a2 2 0 0 0 0-3z"/></svg>
+    </div>
+  </div>
+
+  <div class="back-bar">
+    <a class="back-btn" href="season.html">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="11,4 6,9 11,14"/></svg>
+      Season
+    </a>
+  </div>
+
+  <div class="scroll-body">
+
+    <!-- Cover -->
+    <div class="cover-wrap">
+      <input type="file" id="cover-input" accept="image/*" style="display:none;" onchange="handleCoverUpload(event)">
+      <div class="cover-empty" id="cover-area" onclick="document.getElementById('cover-input').click()">
+        <div class="cover-empty-icon">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="9" y1="3" x2="9" y2="15"/><line x1="3" y1="9" x2="15" y2="9"/>
+          </svg>
+        </div>
+        <span class="cover-empty-label">Upload a cover</span>
+      </div>
+      <div class="cover-edit-btn" id="cover-edit-btn" style="display:none;" onclick="document.getElementById('cover-input').click()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11.5 2.5a1.414 1.414 0 0 1 2 2L5 13H3v-2L11.5 2.5z"/>
+        </svg>
+      </div>
+
+    </div>
+
+    <!-- Race header -->
+    <div class="race-header">
+      <div style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;" onclick="toggleStats()">
+        <h1 class="race-title">Japanese Grand Prix</h1>
+        <svg class="collapse-chevron open" id="stats-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;"><polyline points="3,5 8,10 13,5"/></svg>
+      </div>
+      <p class="race-meta">Suzuka Circuit<br>27–29 Mar, 2026</p>
+    </div>
+    <div class="stats-block" id="stats-block" style="padding: 0 24px; margin-bottom: 16px; margin-top: -4px;">
+      <div class="stat-row"><span class="stat-label">Laps</span><span class="stat-value stat-loading" id="stat-laps">—</span></div>
+      <div class="stat-row"><span class="stat-label">Circuit length</span><span class="stat-value stat-loading" id="stat-circuit-length">—</span></div>
+      <div class="stat-row"><span class="stat-label">Race distance</span><span class="stat-value stat-loading" id="stat-race-distance">—</span></div>
+      <div class="stat-row"><span class="stat-label">Weather</span><span class="stat-value stat-loading" id="stat-weather">—</span></div>
+      <div class="stat-row"><span class="stat-label">Previous race winner</span><span class="stat-value stat-loading" id="stat-prev-winner">—</span></div>
+      <div class="stat-row"><span class="stat-label">Fastest lap time</span><span class="stat-value stat-loading" id="stat-fastest-lap">—</span></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('gp', this)">Grand prix</div>
+      <div class="tab" onclick="switchTab('quali', this)">Qualifying</div>
+      <div class="tab" onclick="switchTab('fun', this)">Fun stuff</div>
+    </div>
+
+    <!-- Grand Prix tab -->
+    <div class="tab-panel active" id="panel-gp">
+
+      <p class="section-label">Race top 3</p>
+      <div class="driver-pill-row">
+        <div class="driver-pill" onclick="openPicker('result', 0)">
+          <div class="pill-dot empty" id="result-dot-0"></div>
+          <span class="pill-label placeholder" id="result-label-0">P1</span>
+          <svg class="pill-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,5 7,9 11,5"/></svg>
+        </div>
+        <div class="driver-pill" onclick="openPicker('result', 1)">
+          <div class="pill-dot empty" id="result-dot-1"></div>
+          <span class="pill-label placeholder" id="result-label-1">P2</span>
+          <svg class="pill-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,5 7,9 11,5"/></svg>
+        </div>
+        <div class="driver-pill" onclick="openPicker('result', 2)">
+          <div class="pill-dot empty" id="result-dot-2"></div>
+          <span class="pill-label placeholder" id="result-label-2">P3</span>
+          <svg class="pill-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,5 7,9 11,5"/></svg>
+        </div>
+      </div>
+
+      <p class="section-label">My prediction</p>
+      <div class="driver-pill-row" style="margin-bottom: 28px;">
+        <div class="driver-pill" id="pred-p1" onclick="openPicker('pred', 0)">
+          <div class="pill-dot empty" id="pred-dot-0"></div>
+          <span class="pill-label placeholder" id="pred-label-0">P1</span>
+          <svg class="pill-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,5 7,9 11,5"/></svg>
+        </div>
+        <div class="driver-pill" id="pred-p2" onclick="openPicker('pred', 1)">
+          <div class="pill-dot empty" id="pred-dot-1"></div>
+          <span class="pill-label placeholder" id="pred-label-1">P2</span>
+          <svg class="pill-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,5 7,9 11,5"/></svg>
+        </div>
+        <div class="driver-pill" id="pred-p3" onclick="openPicker('pred', 2)">
+          <div class="pill-dot empty" id="pred-dot-2"></div>
+          <span class="pill-label placeholder" id="pred-label-2">P3</span>
+          <svg class="pill-chevron" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,5 7,9 11,5"/></svg>
+        </div>
+      </div>
+
+      <p class="section-label" style="margin-bottom: 14px;">Race rating (5 being highest)</p>
+      <div class="rating-row" style="margin-bottom: 28px;">
+        <div class="rating-circle gp-rating-circle" onclick="setRating(1)">1</div>
+        <div class="rating-circle gp-rating-circle" onclick="setRating(2)">2</div>
+        <div class="rating-circle gp-rating-circle" onclick="setRating(3)">3</div>
+        <div class="rating-circle gp-rating-circle" onclick="setRating(4)">4</div>
+        <div class="rating-circle gp-rating-circle" onclick="setRating(5)">5</div>
+      </div>
+
+      <div class="field-block">
+        <p class="section-label" style="margin-bottom: 12px;">Draw circuit</p>
+        <div class="canvas-wrap">
+          <canvas id="circuit-canvas"></canvas>
+          <button class="canvas-clear-btn" onclick="clearCanvas()">Clear</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <p class="section-label">One word for this race</p>
+        <input class="text-input" id="one-word-input" type="text" placeholder="e.g. Snoozefest" oninput="saveData()">
+      </div>
+
+      <div class="field-block">
+        <p class="section-label">Race notes</p>
+        <textarea class="text-input" id="notes-input" placeholder="What happened? How did it feel?" oninput="autoResize(this); saveData()"></textarea>
+      </div>
+
+      <div class="field-block">
+        <p class="section-label">Links</p>
+        <div id="links-list"></div>
+        <button class="add-link-btn" onclick="showLinkInput()">+ Add link</button>
+        <div class="link-input-row" id="link-input-row" style="display:none;">
+          <input class="text-input" type="url" id="link-url-input" placeholder="Paste a URL…">
+          <button class="link-save-btn" onclick="saveLink()">Save</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Qualifying tab -->
+    <div class="tab-panel" id="panel-quali">
+
+      <p class="section-label">Qualifying</p>
+
+      <!-- P1 -->
+      <div class="quali-row">
+        <span class="quali-pos">P1</span>
+        <div class="quali-driver-pill" onclick="openPicker('quali', 0)">
+          <div class="pill-dot empty" id="quali-dot-0"></div>
+          <span class="pill-label placeholder" id="quali-label-0">Driver</span>
+        </div>
+        <input class="quali-time-input" id="quali-time-0" type="text" placeholder="0:00.000" oninput="saveData()">
+      </div>
+
+      <!-- P2 -->
+      <div class="quali-row">
+        <span class="quali-pos">P2</span>
+        <div class="quali-driver-pill" onclick="openPicker('quali', 1)">
+          <div class="pill-dot empty" id="quali-dot-1"></div>
+          <span class="pill-label placeholder" id="quali-label-1">Driver</span>
+        </div>
+        <input class="quali-time-input" id="quali-time-1" type="text" placeholder="0:00.000" oninput="saveData()">
+      </div>
+
+      <!-- P3 -->
+      <div class="quali-row" style="margin-bottom: 28px;">
+        <span class="quali-pos">P3</span>
+        <div class="quali-driver-pill" onclick="openPicker('quali', 2)">
+          <div class="pill-dot empty" id="quali-dot-2"></div>
+          <span class="pill-label placeholder" id="quali-label-2">Driver</span>
+        </div>
+        <input class="quali-time-input" id="quali-time-2" type="text" placeholder="0:00.000" oninput="saveData()">
+      </div>
+
+      <p class="section-label" style="margin-bottom: 14px;">Quali rating</p>
+      <div class="rating-row" style="margin-bottom: 28px;">
+        <div class="quali-rating-circle rating-circle" onclick="setQualiRating(1)">1</div>
+        <div class="quali-rating-circle rating-circle" onclick="setQualiRating(2)">2</div>
+        <div class="quali-rating-circle rating-circle" onclick="setQualiRating(3)">3</div>
+        <div class="quali-rating-circle rating-circle" onclick="setQualiRating(4)">4</div>
+        <div class="quali-rating-circle rating-circle" onclick="setQualiRating(5)">5</div>
+      </div>
+
+      <div class="field-block">
+        <p class="section-label">Quali notes</p>
+        <textarea class="text-input" id="quali-notes-input" placeholder="How did qualifying go?" oninput="autoResize(this); saveData()"></textarea>
+      </div>
+
+    </div>
+
+    <!-- Fun stuff tab -->
+    <div class="tab-panel" id="panel-fun">
+
+      <div class="fun-section">
+        <p class="fun-heading">Songs</p>
+        <div id="songs-list"></div>
+        <button class="fun-add-btn" id="songs-add" onclick="addFunItem('songs')">+ add song</button>
+      </div>
+
+      <div class="fun-section">
+        <p class="fun-heading">Films</p>
+        <div id="films-list"></div>
+        <button class="fun-add-btn" id="films-add" onclick="addFunItem('films')">+ add film</button>
+      </div>
+
+      <div class="fun-section">
+        <p class="fun-heading">Food</p>
+        <div id="food-list"></div>
+        <button class="fun-add-btn" id="food-add" onclick="addFunItem('food')">+ add food</button>
+      </div>
+
+      <div class="fun-section">
+        <p class="fun-heading" id="fun-about-heading">About</p>
+        <textarea class="text-input" id="fun-about-input" placeholder="What you know, love, or want to remember about this place…" oninput="autoResize(this); saveData()"></textarea>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Driver picker sheet -->
+  <div class="sheet-overlay" id="overlay" onclick="closePicker()"></div>
+  <div class="bottom-sheet" id="driver-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheet-title">Pick P1</div>
+    <div class="sheet-list" id="driver-list"></div>
+  </div>
+
+</div>
+
+<script>
+// Race metadata keyed by meetingKey
+const RACES = {
+  1279: { round: 1,  name: 'Australian Grand Prix',   location: 'Melbourne Circuit',           dates: '6–8 Mar, 2026',      country: 'Australia' },
+  1280: { round: 2,  name: 'Chinese Grand Prix',       location: 'Shanghai International',      dates: '13–15 Mar, 2026',    country: 'China' },
+  1281: { round: 3,  name: 'Japanese Grand Prix',      location: 'Suzuka Circuit',              dates: '27–29 Mar, 2026',    country: 'Japan' },
+  1282: { round: 4,  name: 'Bahrain Grand Prix',       location: 'Bahrain International',       dates: '10–12 Apr, 2026',    country: 'Bahrain' },
+  1283: { round: 5,  name: 'Saudi Arabian Grand Prix', location: 'Jeddah Corniche',             dates: '17–19 Apr, 2026',    country: 'Saudi Arabia' },
+  1284: { round: 6,  name: 'Miami Grand Prix',         location: 'Miami International',         dates: '1–3 May, 2026',      country: 'Miami' },
+  1285: { round: 7,  name: 'Canadian Grand Prix',      location: 'Circuit Gilles Villeneuve',   dates: '22–24 May, 2026',    country: 'Canada' },
+  1286: { round: 8,  name: 'Monaco Grand Prix',        location: 'Circuit de Monaco',           dates: '5–7 Jun, 2026',      country: 'Monaco' },
+  1287: { round: 9,  name: 'Barcelona Grand Prix',     location: 'Circuit de Catalunya',        dates: '12–14 Jun, 2026',    country: 'Barcelona' },
+  1288: { round: 10, name: 'Austrian Grand Prix',      location: 'Red Bull Ring',               dates: '26–28 Jun, 2026',    country: 'Austria' },
+  1289: { round: 11, name: 'British Grand Prix',       location: 'Silverstone Circuit',         dates: '3–5 Jul, 2026',      country: 'Britain' },
+  1290: { round: 12, name: 'Belgian Grand Prix',       location: 'Circuit de Spa',              dates: '17–19 Jul, 2026',    country: 'Belgium' },
+  1291: { round: 13, name: 'Hungarian Grand Prix',     location: 'Hungaroring',                 dates: '24–26 Jul, 2026',    country: 'Hungary' },
+  1292: { round: 14, name: 'Dutch Grand Prix',         location: 'Circuit Zandvoort',           dates: '21–23 Aug, 2026',    country: 'The Netherlands' },
+  1293: { round: 15, name: 'Italian Grand Prix',       location: 'Autodromo di Monza',          dates: '4–6 Sep, 2026',      country: 'Italy' },
+  1294: { round: 16, name: 'Spanish Grand Prix',       location: 'IFEMA Madrid Circuit',        dates: '11–13 Sep, 2026',    country: 'Madrid' },
+  1295: { round: 17, name: 'Azerbaijan Grand Prix',    location: 'Baku City Circuit',           dates: '24–26 Sep, 2026',    country: 'Azerbaijan' },
+  1296: { round: 18, name: 'Singapore Grand Prix',     location: 'Marina Bay Street',           dates: '9–11 Oct, 2026',     country: 'Singapore' },
+  1297: { round: 19, name: 'United States Grand Prix', location: 'Circuit of the Americas',     dates: '23–25 Oct, 2026',    country: 'Austin' },
+  1298: { round: 20, name: 'Mexico City Grand Prix',   location: 'Autódromo Hermanos Rodríguez',dates: '30 Oct–1 Nov, 2026', country: 'Mexico' },
+  1299: { round: 21, name: 'São Paulo Grand Prix',     location: 'Autódromo José Carlos Pace',  dates: '6–8 Nov, 2026',      country: 'Brazil' },
+  1300: { round: 22, name: 'Las Vegas Grand Prix',     location: 'Las Vegas Strip Circuit',     dates: '20–22 Nov, 2026',    country: 'Las Vegas' },
+  1301: { round: 23, name: 'Qatar Grand Prix',         location: 'Lusail International',        dates: '27–29 Nov, 2026',    country: 'Qatar' },
+  1302: { round: 24, name: 'Abu Dhabi Grand Prix',     location: 'Yas Marina Circuit',          dates: '4–6 Dec, 2026',      country: 'Abu Dhabi' },
+};
+
+// Read meeting key from URL
+const urlParams = new URLSearchParams(window.location.search);
+const meetingKey = parseInt(urlParams.get('meeting')) || 1281;
+const raceInfo = RACES[meetingKey] || RACES[1281];
+const storageKey = `race_${meetingKey}`;
+
+// Update header
+document.querySelector('.race-title').textContent = raceInfo.name;
+document.querySelector('.race-meta').innerHTML = `${raceInfo.location}<br>${raceInfo.dates}`;
+document.getElementById('fun-about-heading').textContent = `About ${raceInfo.country}`;
+
+// localStorage save/load
+let currentRating = 0;
+
+function saveData() {
+  const data = {
+    cover: currentCover || null,
+    results: results.map(r => r ? { code: r.code, name: r.name, num: r.num, img: r.img } : null),
+    predictions: predictions.map(p => p ? { code: p.code, name: p.name, num: p.num, img: p.img } : null),
+    rating: currentRating,
+    oneWord: document.getElementById('one-word-input')?.value || '',
+    notes: document.getElementById('notes-input')?.value || '',
+    links: links.slice(),
+    canvasData: canvas.toDataURL(),
+    qualifying: qualifying.map(q => q ? { code: q.code, name: q.name, num: q.num, img: q.img } : null),
+    qualiTimes: [0, 1, 2].map(i => document.getElementById(`quali-time-${i}`)?.value || ''),
+    qualiRating,
+    qualiNotes: document.getElementById('quali-notes-input')?.value || '',
+    funSongs: funItems.songs.slice(),
+    funFilms: funItems.films.slice(),
+    funFood:  funItems.food.slice(),
+    funAbout: document.getElementById('fun-about-input')?.value || '',
+  };
+  localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function restorePill(prefix, pos, driver) {
+  const dotEl = document.getElementById(`${prefix}-dot-${pos}`);
+  const labelEl = document.getElementById(`${prefix}-label-${pos}`);
+  if (!dotEl || !labelEl) return;
+  const img = document.createElement('img');
+  img.className = 'pill-headshot';
+  img.src = driver.img;
+  img.alt = driver.code;
+  img.id = `${prefix}-dot-${pos}`;
+  dotEl.replaceWith(img);
+  labelEl.className = 'pill-label';
+  labelEl.textContent = driver.code;
+}
+
+function loadData() {
+  const raw = localStorage.getItem(storageKey);
+  if (!raw) return;
+  const data = JSON.parse(raw);
+
+  // Cover
+  if (data.cover) {
+    currentCover = data.cover;
+    const area = document.getElementById('cover-area');
+    area.style.backgroundImage = `url(${data.cover})`;
+    area.style.backgroundSize = 'cover';
+    area.style.backgroundPosition = 'center';
+    area.style.border = 'none';
+    area.querySelector('.cover-empty-icon').style.display = 'none';
+    area.querySelector('.cover-empty-label').style.display = 'none';
+    document.getElementById('cover-edit-btn').style.display = 'flex';
+  }
+
+  // Results
+  if (data.results) {
+    data.results.forEach((d, i) => { if (d) { results[i] = d; restorePill('result', i, d); } });
+  }
+
+  // Predictions
+  if (data.predictions) {
+    data.predictions.forEach((d, i) => { if (d) { predictions[i] = d; restorePill('pred', i, d); } });
+  }
+
+  // Rating
+  if (data.rating) { currentRating = data.rating; setRating(data.rating); }
+
+  // Text fields
+  if (data.oneWord) document.getElementById('one-word-input').value = data.oneWord;
+  if (data.notes)   document.getElementById('notes-input').value   = data.notes;
+
+  // Links
+  if (data.links?.length) { links.push(...data.links); renderLinks(); }
+
+  // Canvas
+  if (data.canvasData && data.canvasData !== 'data:,') {
+    const img = new Image();
+    img.onload = () => {
+      const dpr = window.devicePixelRatio || 1;
+      ctx.drawImage(img, 0, 0, canvas.width / dpr, canvas.height / dpr);
+    };
+    img.src = data.canvasData;
+  }
+
+  // Qualifying drivers
+  if (data.qualifying) {
+    data.qualifying.forEach((d, i) => { if (d) { qualifying[i] = d; restorePill('quali', i, d); } });
+  }
+
+  // Qualifying times
+  if (data.qualiTimes) {
+    data.qualiTimes.forEach((t, i) => {
+      const el = document.getElementById(`quali-time-${i}`);
+      if (el && t) el.value = t;
+    });
+  }
+
+  // Qualifying rating
+  if (data.qualiRating) { qualiRating = data.qualiRating; setQualiRating(data.qualiRating); }
+
+  // Qualifying notes
+  if (data.qualiNotes) {
+    const el = document.getElementById('quali-notes-input');
+    if (el) el.value = data.qualiNotes;
+  }
+
+  // Fun stuff
+  if (data.funSongs?.length) { funItems.songs = data.funSongs; renderFunList('songs'); }
+  if (data.funFilms?.length) { funItems.films = data.funFilms; renderFunList('films'); }
+  if (data.funFood?.length)  { funItems.food  = data.funFood;  renderFunList('food'); }
+  if (data.funAbout) {
+    const el = document.getElementById('fun-about-input');
+    if (el) el.value = data.funAbout;
+  }
+}
+
+const CDN = 'https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/';
+const drivers = [
+  { code: 'LEC', name: 'Charles Leclerc',      num: 16, img: CDN+'C/CHALEC01_Charles_Leclerc/chalec01.png.transform/1col/image.png' },
+  { code: 'HAM', name: 'Lewis Hamilton',        num: 44, img: CDN+'L/LEWHAM01_Lewis_Hamilton/lewham01.png.transform/1col/image.png' },
+  { code: 'NOR', name: 'Lando Norris',          num: 1,  img: CDN+'L/LANNOR01_Lando_Norris/lannor01.png.transform/1col/image.png' },
+  { code: 'PIA', name: 'Oscar Piastri',         num: 81, img: CDN+'O/OSCPIA01_Oscar_Piastri/oscpia01.png.transform/1col/image.png' },
+  { code: 'VER', name: 'Max Verstappen',        num: 3,  img: CDN+'M/MAXVER01_Max_Verstappen/maxver01.png.transform/1col/image.png' },
+  { code: 'HAD', name: 'Isack Hadjar',          num: 6,  img: CDN+'I/ISAHAD01_Isack_Hadjar/isahad01.png.transform/1col/image.png' },
+  { code: 'RUS', name: 'George Russell',        num: 63, img: CDN+'G/GEORUS01_George_Russell/georus01.png.transform/1col/image.png' },
+  { code: 'ANT', name: 'Andrea Kimi Antonelli', num: 12, img: CDN+'K/ANDANT01_Kimi_Antonelli/andant01.png.transform/1col/image.png' },
+  { code: 'ALO', name: 'Fernando Alonso',       num: 14, img: CDN+'F/FERALO01_Fernando_Alonso/feralo01.png.transform/1col/image.png' },
+  { code: 'STR', name: 'Lance Stroll',          num: 18, img: CDN+'L/LANSTR01_Lance_Stroll/lanstr01.png.transform/1col/image.png' },
+  { code: 'GAS', name: 'Pierre Gasly',          num: 10, img: CDN+'P/PIEGAS01_Pierre_Gasly/piegas01.png.transform/1col/image.png' },
+  { code: 'COL', name: 'Franco Colapinto',      num: 43, img: CDN+'F/FRACOL01_Franco_Colapinto/fracol01.png.transform/1col/image.png' },
+  { code: 'ALB', name: 'Alex Albon',            num: 23, img: CDN+'A/ALEALB01_Alexander_Albon/alealb01.png.transform/1col/image.png' },
+  { code: 'SAI', name: 'Carlos Sainz',          num: 55, img: CDN+'C/CARSAI01_Carlos_Sainz/carsai01.png.transform/1col/image.png' },
+  { code: 'BEA', name: 'Oliver Bearman',        num: 87, img: CDN+'O/OLIBEA01_Oliver_Bearman/olibea01.png.transform/1col/image.png' },
+  { code: 'OCO', name: 'Esteban Ocon',          num: 31, img: CDN+'E/ESTOCO01_Esteban_Ocon/estoco01.png.transform/1col/image.png' },
+  { code: 'BOR', name: 'Gabriel Bortoleto',     num: 5,  img: CDN+'G/GABBOR01_Gabriel_Bortoleto/gabbor01.png.transform/1col/image.png' },
+  { code: 'HUL', name: 'Nico Hulkenberg',       num: 27, img: CDN+'N/NICHUL01_Nico_Hulkenberg/nichul01.png.transform/1col/image.png' },
+  { code: 'LAW', name: 'Liam Lawson',           num: 30, img: CDN+'L/LIALAW01_Liam_Lawson/lialaw01.png.transform/1col/image.png' },
+  { code: 'LIN', name: 'Arvid Lindblad',        num: 41, img: CDN+'A/ARVLIN01_Arvid_Lindblad/arvlin01.png.transform/1col/image.png' },
+  { code: 'PER', name: 'Sergio Perez',          num: 11, img: CDN+'S/SERPER01_Sergio_Perez/serper01.png.transform/1col/image.png' },
+  { code: 'BOT', name: 'Valtteri Bottas',       num: 77, img: CDN+'V/VALBOT01_Valtteri_Bottas/valbot01.png.transform/1col/image.png' },
+];
+
+const posLabels = ['P1', 'P2', 'P3'];
+const predictions = [null, null, null];
+const results     = [null, null, null];
+const qualifying  = [null, null, null];
+let activePicker  = null; // { type: 'pred'|'result'|'quali', pos: 0|1|2 }
+let currentCover  = null;
+let qualiRating   = 0;
+
+function buildDriverList() {
+  const list = document.getElementById('driver-list');
+  list.innerHTML = '';
+  drivers.forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'sheet-item';
+    item.id = `ditem-${d.code}`;
+    item.innerHTML = `
+      <img class="driver-headshot-sheet" src="${d.img}" alt="${d.name}">
+      <span class="sheet-item-text">${d.name}</span>
+      <div class="num-badge">${d.num}</div>
+      <svg class="sheet-tick" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3,9 7,13 15,5"/></svg>
+    `;
+    item.onclick = () => selectDriver(d);
+    list.appendChild(item);
+  });
+}
+
+function openPicker(type, pos) {
+  activePicker = { type, pos };
+  document.getElementById('sheet-title').textContent = `Pick ${posLabels[pos]}`;
+  document.querySelectorAll('.sheet-item').forEach(el => el.classList.remove('selected'));
+  const store = type === 'pred' ? predictions : type === 'quali' ? qualifying : results;
+  if (store[pos]) {
+    const el = document.getElementById(`ditem-${store[pos].code}`);
+    if (el) el.classList.add('selected');
+  }
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('driver-sheet').classList.add('open');
+}
+
+function closePicker() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('driver-sheet').classList.remove('open');
+  activePicker = null;
+}
+
+function selectDriver(driver) {
+  const { type, pos } = activePicker;
+  const store  = type === 'pred' ? predictions : type === 'quali' ? qualifying : results;
+  const prefix = type === 'pred' ? 'pred' : type === 'quali' ? 'quali' : 'result';
+  store[pos] = driver;
+
+  const dot   = document.getElementById(`${prefix}-dot-${pos}`);
+  const label = document.getElementById(`${prefix}-label-${pos}`);
+  const img   = document.createElement('img');
+  img.className = 'pill-headshot';
+  img.src = driver.img;
+  img.alt = driver.code;
+  img.id  = `${prefix}-dot-${pos}`;
+  dot.replaceWith(img);
+  label.className = 'pill-label';
+  label.textContent = driver.code;
+  closePicker();
+  saveData();
+}
+
+/* Links */
+const links = [];
+
+function showLinkInput() {
+  document.getElementById('link-input-row').style.display = 'flex';
+  document.getElementById('link-url-input').focus();
+}
+
+function saveLink() {
+  const input = document.getElementById('link-url-input');
+  const url = input.value.trim();
+  if (!url) return;
+  let href = url;
+  if (!/^https?:\/\//i.test(href)) href = 'https://' + href;
+  try {
+    const domain = new URL(href).hostname;
+    links.push({ href, domain });
+    renderLinks();
+    input.value = '';
+    document.getElementById('link-input-row').style.display = 'none';
+  } catch {
+    input.style.borderColor = 'red';
+    setTimeout(() => input.style.borderColor = '', 1000);
+  }
+}
+
+function renderLinks() {
+  const list = document.getElementById('links-list');
+  list.innerHTML = '';
+  links.forEach((link, i) => {
+    const item = document.createElement('div');
+    item.className = 'link-item';
+    item.innerHTML = `
+      <img class="link-thumb" src="https://www.google.com/s2/favicons?domain=${link.domain}&sz=64" alt="">
+      <div class="link-meta">
+        <span class="link-domain">${link.domain}</span>
+        <span class="link-url-text">${link.href}</span>
+      </div>
+      <button class="link-remove" onclick="removeLink(${i})">×</button>
+    `;
+    list.appendChild(item);
+  });
+  saveData();
+}
+
+function removeLink(i) {
+  links.splice(i, 1);
+  renderLinks();
+}
+
+document.getElementById('link-url-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') saveLink();
+});
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + id).classList.add('active');
+}
+
+function setRating(n) {
+  currentRating = n;
+  document.querySelectorAll('.gp-rating-circle').forEach((c, i) => {
+    c.classList.toggle('filled', i < n);
+  });
+  saveData();
+}
+
+function setQualiRating(n) {
+  qualiRating = n;
+  document.querySelectorAll('.quali-rating-circle').forEach((c, i) => {
+    c.classList.toggle('filled', i < n);
+  });
+  saveData();
+}
+
+buildDriverList();
+
+/* Fun stuff */
+const FUN_MAX = 3;
+const funItems = { songs: [''], films: [''], food: [''] };
+
+const FUN_ICONS = {
+  songs: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+  films: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 12h20M2 7.5h5M17 7.5h5M2 16.5h5M17 16.5h5"/></svg>`,
+  food:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6h3.5a1.5 1.5 0 0 1 1.5 1.5V22"/></svg>`,
+};
+
+function renderFunList(type) {
+  const list   = document.getElementById(`${type}-list`);
+  const addBtn = document.getElementById(`${type}-add`);
+  if (!list) return;
+  list.innerHTML = '';
+  funItems[type].forEach((val, i) => {
+    const row = document.createElement('div');
+    row.className = 'fun-item';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'fun-thumb';
+    const isUrl = /^https?:\/\//.test(val);
+    if (isUrl) {
+      try {
+        const domain = new URL(val).hostname;
+        thumb.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${domain}&sz=64" alt="">`;
+      } catch { thumb.innerHTML = FUN_ICONS[type]; }
+    } else {
+      thumb.innerHTML = FUN_ICONS[type];
+    }
+
+    const input = document.createElement('input');
+    input.className = 'fun-item-input';
+    input.type = 'text';
+    input.placeholder = 'paste link or type title';
+    input.value = val;
+    input.addEventListener('input', () => {
+      funItems[type][i] = input.value;
+      const url = /^https?:\/\//.test(input.value);
+      if (url) {
+        try {
+          const domain = new URL(input.value).hostname;
+          thumb.innerHTML = `<img src="https://www.google.com/s2/favicons?domain=${domain}&sz=64" alt="">`;
+        } catch { thumb.innerHTML = FUN_ICONS[type]; }
+      } else {
+        thumb.innerHTML = FUN_ICONS[type];
+      }
+      saveData();
+    });
+
+    row.appendChild(thumb);
+    row.appendChild(input);
+    list.appendChild(row);
+  });
+
+  if (addBtn) addBtn.style.display = funItems[type].length >= FUN_MAX ? 'none' : 'inline-flex';
+}
+
+function addFunItem(type) {
+  if (funItems[type].length >= FUN_MAX) return;
+  funItems[type].push('');
+  renderFunList(type);
+}
+
+// Cover upload
+function handleCoverUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = evt => {
+    currentCover = evt.target.result;
+    const area = document.getElementById('cover-area');
+    area.style.backgroundImage = `url(${currentCover})`;
+    area.style.backgroundSize = 'cover';
+    area.style.backgroundPosition = 'center';
+    area.style.border = 'none';
+    // Hide the empty state content
+    area.querySelector('.cover-empty-icon').style.display = 'none';
+    area.querySelector('.cover-empty-label').style.display = 'none';
+    // Show edit pencil
+    document.getElementById('cover-edit-btn').style.display = 'flex';
+    saveData();
+  };
+  reader.readAsDataURL(file);
+}
+
+// Collapsible stats
+function toggleStats() {
+  const block    = document.getElementById('stats-block');
+  const chevron  = document.getElementById('stats-chevron');
+  block.classList.toggle('collapsed');
+  chevron.classList.toggle('open');
+}
+
+// Canvas drawing
+const canvas = document.getElementById('circuit-canvas');
+const ctx    = canvas.getContext('2d');
+let drawing  = false;
+
+function initCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr  = window.devicePixelRatio || 1;
+  canvas.width  = rect.width  * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.strokeStyle = '#1A1A1A';
+  ctx.lineWidth   = 2.5;
+  ctx.lineCap     = 'round';
+  ctx.lineJoin    = 'round';
+}
+
+function pointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const src  = e.touches ? e.touches[0] : e;
+  return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+}
+
+canvas.addEventListener('mousedown',  e => { drawing = true; const p = pointerPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+canvas.addEventListener('mousemove',  e => { if (!drawing) return; const p = pointerPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+canvas.addEventListener('mouseup',    () => { drawing = false; saveData(); });
+canvas.addEventListener('mouseleave', () => { if (drawing) { drawing = false; saveData(); } });
+
+canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = pointerPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+canvas.addEventListener('touchmove',  e => { e.preventDefault(); if (!drawing) return; const p = pointerPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+canvas.addEventListener('touchend',   () => { drawing = false; saveData(); });
+
+function clearCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+  saveData();
+}
+
+renderFunList('songs');
+renderFunList('films');
+renderFunList('food');
+initCanvas();
+loadData();
+// Resize any textareas that were restored with saved content
+document.querySelectorAll('textarea.text-input').forEach(autoResize);
+
+// Circuit lengths by OpenF1 circuit_key (km)
+const CIRCUITS = {
+  10: 5.278, 49: 5.451, 46: 5.807, 63: 5.412, 149: 6.174,
+  151: 5.412, 23: 4.361, 22: 3.337, 15: 4.657, 19: 4.318,
+  2: 5.891, 7: 7.004, 4: 4.381, 55: 4.259, 39: 5.793,
+  144: 6.003, 61: 4.940, 9: 5.513, 65: 4.304, 14: 4.309,
+  152: 6.120, 150: 5.380, 70: 5.281,
+};
+
+function setStat(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = value;
+  el.classList.remove('stat-loading');
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = (seconds % 60).toFixed(3).padStart(6, '0');
+  return `${m}:${s}`;
+}
+
+function formatName(full) {
+  return full.split(' ').map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+}
+
+function weatherSummary(samples) {
+  const rain = samples.some(s => s.rainfall > 0);
+  if (rain) return 'Wet';
+  const avgTemp = samples.reduce((a, b) => a + b.air_temperature, 0) / samples.length;
+  if (avgTemp > 28) return 'Hot & Sunny';
+  if (avgTemp > 20) return 'Sunny';
+  return 'Clear';
+}
+
+async function fetchStats(meetingKey, prevMeetingKey) {
+  try {
+    // Get race session
+    const sessRes = await fetch(`https://api.openf1.org/v1/sessions?meeting_key=${meetingKey}&session_name=Race`);
+    const sessions = await sessRes.json();
+    const session = sessions[0];
+    if (!session || new Date(session.date_end) > new Date()) return; // race hasn't finished
+
+    const sk = session.session_key;
+    const circuitLength = CIRCUITS[session.circuit_key];
+
+    // Fetch laps + weather in parallel
+    const [lapsRes, weatherRes] = await Promise.all([
+      fetch(`https://api.openf1.org/v1/laps?session_key=${sk}`),
+      fetch(`https://api.openf1.org/v1/weather?session_key=${sk}`),
+    ]);
+    const laps    = await lapsRes.json();
+    const weather = await weatherRes.json();
+
+    // Laps
+    const totalLaps = Math.max(...laps.map(l => l.lap_number));
+    setStat('stat-laps', `${totalLaps} laps`);
+
+    // Circuit length + race distance
+    if (circuitLength) {
+      setStat('stat-circuit-length', `${circuitLength} km`);
+      setStat('stat-race-distance', `${(totalLaps * circuitLength).toFixed(3)} km`);
+    }
+
+    // Weather — samples during the race
+    const raceStart = new Date(session.date_start);
+    const raceSamples = weather.filter(w => new Date(w.date) >= raceStart);
+    if (raceSamples.length) setStat('stat-weather', weatherSummary(raceSamples));
+
+    // Fastest lap
+    const validLaps = laps.filter(l => l.lap_duration && !l.is_pit_out_lap && l.lap_duration > 80);
+    if (validLaps.length) {
+      const fastest = validLaps.reduce((a, b) => a.lap_duration < b.lap_duration ? a : b);
+      const dRes = await fetch(`https://api.openf1.org/v1/drivers?session_key=${sk}&driver_number=${fastest.driver_number}`);
+      const [dData] = await dRes.json();
+      const name = dData ? formatName(dData.full_name) : `#${fastest.driver_number}`;
+      setStat('stat-fastest-lap', `${formatTime(fastest.lap_duration)} (${name})`);
+    }
+
+    // Previous race winner
+    const prevSessRes = await fetch(`https://api.openf1.org/v1/sessions?meeting_key=${prevMeetingKey}&session_name=Race`);
+    const [prevSession] = await prevSessRes.json();
+    if (prevSession) {
+      const posRes = await fetch(`https://api.openf1.org/v1/position?session_key=${prevSession.session_key}&position=1`);
+      const positions = await posRes.json();
+      const p1entries = positions.filter(p => p.position === 1);
+      if (p1entries.length) {
+        const winnerNum = p1entries[p1entries.length - 1].driver_number;
+        const wRes = await fetch(`https://api.openf1.org/v1/drivers?session_key=${prevSession.session_key}&driver_number=${winnerNum}`);
+        const [winner] = await wRes.json();
+        if (winner) setStat('stat-prev-winner', formatName(winner.full_name));
+      }
+    }
+
+  } catch (e) {
+    console.error('Stats fetch failed:', e);
+  }
+}
+
+fetchStats(meetingKey, meetingKey - 1);
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+</body>
+</html>
